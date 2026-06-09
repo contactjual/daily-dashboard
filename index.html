@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jual's Productivity Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #070a13, #0f172a, #020617);
+    position: relative;
+    color: #f8fafc;
+}
+
+/* Background Image */
+body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=1920") center center/cover no-repeat;
+    opacity: .07;
+    z-index: -2;
+}
+
+body::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 20%, rgba(0, 242, 254, 0.08), transparent 50%);
+    z-index: -1;
+}
+
+/* Balanced Viewport Grid Layout */
+.dashboard {
+    height: 100vh;
+    padding: 4vh 5vw; /* Total ~10% screen space protection */
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 20px;
+}
+
+/* CLOCK */
+.clock-box {
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 24px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+#clock {
+    font-size: 4.5rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: #00f2fe;
+    text-shadow: 0 0 20px rgba(0, 242, 254, 0.4);
+    line-height: 1;
+}
+
+#date {
+    color: #94a3b8;
+    margin-top: 10px;
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 500;
+}
+
+/* MIDDLE - Contains Tasks and Timer */
+.middle {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 20px;
+    min-height: 0;
+}
+
+/* TASKS DOC PREVIEW */
+.tasks {
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    display: flex;
+    flex-direction: column;
+}
+
+.tasks-header {
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: #94a3b8;
+}
+
+iframe {
+    width: 100%;
+    flex: 1;
+    border: none;
+    background: #1e293b;
+    display: block;
+}
+
+/* TIMER */
+.break-box {
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 24px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.schedule h2, .break-box h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #f1f5f9;
+    letter-spacing: 0.5px;
+}
+
+.timer-controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+input {
+    flex: 1;
+    padding: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    font-size: 15px;
+    background: rgba(0, 0, 0, 0.2);
+    color: white;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+input:focus {
+    border-color: #00f2fe;
+}
+
+button {
+    border: none;
+    padding: 0 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.1);
+}
+
+button:active {
+    transform: scale(0.96);
+}
+
+.start-btn {
+    background: #00f2fe;
+    color: #020617;
+    box-shadow: 0 4px 14px rgba(0, 242, 254, 0.3);
+}
+
+/* Stop Timer button styling */
+.stop-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #94a3b8;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Styled specifically when the alert state activates */
+.stop-btn.alarm-active {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.2);
+}
+
+#breakTimer {
+    text-align: center;
+    font-size: 3.5rem;
+    color: #00f2fe;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    margin: auto 0;
+    line-height: 1.2;
+}
+
+/* Container variant styles for smaller secondary overtime lines */
+.overtime-text {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #ef4444;
+    margin-top: 4px;
+}
+
+/* WORKING SCHEDULE */
+.schedule {
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 24px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.schedule-cards-container {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    overflow-x: auto;
+    width: 100%;
+    padding: 6px 4px;
+}
+
+.card {
+    flex: 1;
+    min-width: 140px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 1.4;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    position: relative;
+    z-index: 1;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.rest {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(239, 68, 68, 0.18));
+    border-color: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+}
+
+.work {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(34, 197, 94, 0.18));
+    border-color: rgba(34, 197, 94, 0.2);
+    color: #86efac;
+}
+
+.gap {
+    background: linear-gradient(135deg, rgba(234, 179, 8, 0.08), rgba(234, 179, 8, 0.15));
+    border-color: rgba(234, 179, 8, 0.2);
+    color: #fde047;
+}
+
+/* Active Highlighting Styles */
+.card.active-schedule {
+    transform: translateY(-4px);
+    z-index: 10;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+.card.active-schedule.rest {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(239, 68, 68, 0.45));
+}
+.card.active-schedule.work {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.3), rgba(34, 197, 94, 0.45));
+}
+.card.active-schedule.gap {
+    background: linear-gradient(135deg, rgba(234, 179, 8, 0.25), rgba(234, 179, 8, 0.35));
+}
+
+/* Pulsing Animated Badge */
+.live-badge {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    background: #00f2fe; 
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #020617; 
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #22d3ee; 
+    animation: pulseGlow 2s infinite ease-in-out;
+}
+
+.live-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    background-color: yellow;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 6px #22c55e; 
+}
+
+@keyframes pulseGlow {
+    0% { transform: scale(1); opacity: 0.9; box-shadow: 0 0 0 0 rgba(0, 242, 254, 0.4); }
+    50% { transform: scale(1.03); opacity: 1; box-shadow: 0 0 12px 4px rgba(0, 242, 254, 0.7); }
+    100% { transform: scale(1); opacity: 0.9; box-shadow: 0 0 0 0 rgba(0, 242, 254, 0.4); }
+}
+
+/* Custom Horizontal Scrollbar */
+.schedule-cards-container::-webkit-scrollbar {
+    height: 4px;
+}
+.schedule-cards-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+.schedule-cards-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+@media(max-width:900px){
+    .dashboard {
+        grid-template-rows: auto;
+        overflow-y: auto;
+        padding: 20px;
+        height: auto;
+    }
+    .middle {
+        grid-template-columns: 1fr;
+    }
+    .schedule-cards-container {
+        flex-direction: column;
+    }
+    #clock {
+        font-size: 3.5rem;
+    }
+    html, body {
+        overflow: auto;
+    }
+    .tasks {
+        height: 300px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <div class="clock-box">
+        <div id="clock">00:00:00</div>
+        <div id="date"></div>
+    </div>
+
+    <div class="middle">
+
+        <div class="tasks">
+            <div class="tasks-header">
+                📋 My Tasks
+            </div>
+            <iframe src="https://docs.google.com/document/d/1scyHpZ9jJg7vynHL1r0d4_YByiiuyCNniySf60yQo50/preview"></iframe>
+        </div>
+
+        <div class="break-box">
+            <h2>⏰ Timer</h2>
+            <div class="timer-controls">
+                <input type="number" id="breakMinutes" placeholder="Enter minutes">
+                <button class="start-btn" onclick="startBreak()">Start</button>
+                <button class="stop-btn" id="stopAlarmBtn" onclick="stopAlarm()">Stop</button>
+            </div>
+            <div id="breakTimer">00:00:00</div>
+        </div>
+
+    </div>
+
+    <div class="schedule">
+        <h2>📅 Working Schedule</h2>
+        <div class="schedule-cards-container">
+            <div class="card rest" id="sched-rest">
+                🔴 REST<br>
+                05:00 AM - 01:00 PM (8 Hours)
+            </div>
+            <div class="card work" id="sched-work1">
+                🟢 WORK SESSION 1<br>
+                02:30 PM - 05:00 PM (2.5 Hours)
+            </div>
+            <div class="card gap" id="sched-gap">
+                🟡 EVENING GAP<br>
+                05:00 PM - 07:00 PM
+            </div>
+            <div class="card work" id="sched-work2">
+                🟢 WORK SESSION 2<br>
+                07:00 PM - 12:00 AM (5 Hours)
+            </div>
+            <div class="card work" id="sched-work3">
+                🟢 WORK SESSION 3<br>
+                12:30 AM - 04:30 AM (4 Hours)
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+/* CLOCK & AUTOMATIC SCHEDULE TRACKER */
+function updateClock(){
+    const now = new Date();
+    document.getElementById("clock").innerHTML = now.toLocaleTimeString();
+    document.getElementById("date").innerHTML = now.toDateString();
+    trackActiveSchedule(now);
+}
+
+function trackActiveSchedule(now) {
+    const hours = now.getHours();
+    const minutes = now.getMinutes();
+    const totalMinutes = (hours * 60) + minutes;
+    
+    let activeId = "";
+    
+    if (totalMinutes >= 300 && totalMinutes < 780) {
+        activeId = "sched-rest";
+    } else if (totalMinutes >= 870 && totalMinutes < 1020) {
+        activeId = "sched-work1";
+    } else if (totalMinutes >= 1020 && totalMinutes < 1140) {
+        activeId = "sched-gap";
+    } else if (totalMinutes >= 1140 && totalMinutes < 1440) {
+        activeId = "sched-work2";
+    } else if (totalMinutes >= 30 && totalMinutes < 270) {
+        activeId = "sched-work3";
+    }
+    
+    const cards = document.querySelectorAll('.schedule-cards-container .card');
+    cards.forEach(card => {
+        if (card.id === activeId) {
+            if (!card.classList.contains('active-schedule')) {
+                card.classList.add('active-schedule');
+                if (!card.querySelector('.live-badge')) {
+                    const badge = document.createElement('span');
+                    badge.className = 'live-badge';
+                    badge.innerText = 'LIVE';
+                    card.appendChild(badge);
+                }
+            }
+        } else {
+            card.classList.remove('active-schedule');
+            const existingBadge = card.querySelector('.live-badge');
+            if (existingBadge) existingBadge.remove();
+        }
+    });
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+/* BREAK TIMER INTERNALS */
+let countdown;
+let overtimeCount;
+let warningPlayed = false;
+let alarmInterval = null;
+let silenceTimeout = null;
+
+function helperFormat(secs) {
+    let h = Math.floor(secs / 3600);
+    let m = Math.floor((secs % 3600) / 60);
+    let s = secs % 60;
+    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function beep(freq, duration){
+    const ctx = new(window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = freq;
+    osc.start();
+
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    osc.stop(ctx.currentTime + duration / 1000);
+}
+
+function startBreak(){
+    let minutes = parseInt(document.getElementById('breakMinutes').value);
+    if(!minutes) return;
+
+    // Play a dual-tone rising chime to confirm start
+    beep(880, 100);
+    setTimeout(() => { beep(1200, 150); }, 110);
+
+    warningPlayed = false;
+    clearInterval(countdown);
+    clearInterval(overtimeCount);
+    if(alarmInterval) clearInterval(alarmInterval);
+    if(silenceTimeout) clearTimeout(silenceTimeout);
+
+    // Set button back to normal "Stop" state when starting a timer
+    const stopBtn = document.getElementById('stopAlarmBtn');
+    stopBtn.innerText = 'Stop';
+    stopBtn.classList.remove('alarm-active');
+
+    let total = minutes * 60;
+    document.getElementById('breakTimer').style.color = '#00f2fe';
+
+    countdown = setInterval(() => {
+        let h = Math.floor(total / 3600);
+        let m = Math.floor((total % 3600) / 60);
+        let s = total % 60;
+
+        document.getElementById('breakTimer').innerHTML =
+            String(h).padStart(2, '0') + ':' +
+            String(m).padStart(2, '0') + ':' +
+            String(s).padStart(2, '0');
+
+        if(total === 60 && !warningPlayed){
+            warningPlayed = true;
+            for(let i = 0; i < 3; i++){
+                setTimeout(() => { beep(800, 300); }, i * 400);
+            }
+        }
+
+        if(total <= 0){
+            clearInterval(countdown);
+            document.getElementById('breakTimer').innerHTML = '⏰ TIME FINISHED!<span class="overtime-text">[- 00:00:00]</span>';
+            document.getElementById('breakTimer').style.color = '#ff3333';
+            
+            // Switch button style to notice-level Red "Stop Alarm"
+            stopBtn.innerText = 'Stop Alarm';
+            stopBtn.classList.add('alarm-active');
+
+            // Ring audio loops
+            alarmInterval = setInterval(() => {
+                beep(1400, 1000);
+            }, 1500);
+
+            // Turn sound loops off at exactly 2 minutes (120,000ms)
+            silenceTimeout = setTimeout(() => {
+                if(alarmInterval) {
+                    clearInterval(alarmInterval);
+                    alarmInterval = null;
+                }
+            }, 120000);
+
+            // Increment separate overtime lines underneath safely
+            let extraSecs = 0;
+            overtimeCount = setInterval(() => {
+                extraSecs++;
+                document.getElementById('breakTimer').innerHTML = '⏰ TIME FINISHED!<span class="overtime-text">[- ' + helperFormat(extraSecs) + ']</span>';
+            }, 1000);
+        }
+        total--;
+    }, 1000);
+}
+
+function stopAlarm(){
+    // Play a falling confirmation chime when stopping the timer/alarm
+    beep(1000, 100);
+    setTimeout(() => { beep(650, 150); }, 110);
+
+    if(countdown) clearInterval(countdown);
+    if(alarmInterval) clearInterval(alarmInterval);
+    if(silenceTimeout) clearTimeout(silenceTimeout);
+    if(overtimeCount) clearInterval(overtimeCount);
+    
+    alarmInterval = null;
+    
+    // Reset control buttons back to original styling parameters
+    const stopBtn = document.getElementById('stopAlarmBtn');
+    stopBtn.innerText = 'Stop';
+    stopBtn.classList.remove('alarm-active');
+    
+    document.getElementById('breakTimer').innerHTML = '00:00:00';
+    document.getElementById('breakTimer').style.color = '#00f2fe';
+    document.getElementById('breakMinutes').value = '';
+}
+
+</script>
+
+</body>
+</html>
